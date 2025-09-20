@@ -31,7 +31,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   store: MongoStore.create({
-    mongoUrl: 'mongodb://127.0.0.1:27017/sports-scheduler'
+    mongoUrl: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/sports-scheduler'
   }),
   cookie: {
     secure: process.env.NODE_ENV === 'production',
@@ -50,9 +50,9 @@ passportConfig(passport);
 // Connect to MongoDB
 const connectDB = async () => {
   try {
-    const mongoURI = 'mongodb://127.0.0.1:27017/sports-scheduler';
+    const mongoURI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/sports-scheduler';
     console.log('Connecting to MongoDB...');
-    console.log('MongoDB URI:', mongoURI);
+    console.log('MongoDB URI:', mongoURI.replace(/\/\/.*@/, '//***:***@')); // Hide credentials in logs
     
     await mongoose.connect(mongoURI, {
       serverSelectionTimeoutMS: 5000 // Timeout after 5s instead of 30s
@@ -61,8 +61,7 @@ const connectDB = async () => {
     console.log('MongoDB connected successfully');
   } catch (error) {
     console.error('MongoDB connection error:', error.message);
-    console.log('Please ensure MongoDB is running locally');
-    console.log('To start MongoDB: mongod --dbpath C:\\data\\db');
+    console.log('Please check your MongoDB connection string in .env file');
     process.exit(1);
   }
 };

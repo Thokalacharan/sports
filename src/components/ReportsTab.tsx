@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { reportsAPI } from '../lib/api';
 import { BarChart3, Users, Calendar, TrendingUp, Download } from 'lucide-react';
 
@@ -54,16 +54,16 @@ function ReportsTab() {
       setStartDate(start.toISOString().split('T')[0]);
       setEndDate(end.toISOString().split('T')[0]);
     }
-  }, []);
+  }, [startDate, endDate]);
 
   useEffect(() => {
     // Fetch reports when dates are set
     if (startDate && endDate) {
       fetchReports();
     }
-  }, [startDate, endDate]);
+  }, [startDate, endDate, fetchReports]);
 
-  const fetchReports = async () => {
+  const fetchReports = useCallback(async () => {
     if (!startDate || !endDate) return;
     
     setLoading(true);
@@ -77,12 +77,15 @@ function ReportsTab() {
       
       setSessionReport(sessionData);
       setUserReport(userData);
-    } catch (error: any) {
-      setError(error.response?.data?.message || 'Failed to fetch reports');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : 'Failed to fetch reports';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
-  };
+  }, [startDate, endDate]);
 
   const handleDateChange = () => {
     fetchReports();

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { sessionsAPI, UserProfile, Session } from '../lib/api';
 import { Calendar, Clock, MapPin, Users, Trophy, X } from 'lucide-react';
 
@@ -14,11 +14,7 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
   const [cancelReason, setCancelReason] = useState('');
   const [sessionToCancel, setSessionToCancel] = useState<Session | null>(null);
 
-  useEffect(() => {
-    fetchSessions();
-  }, []);
-
-  const fetchSessions = async () => {
+  const fetchSessions = useCallback(async () => {
     try {
       const sessionsData = await sessionsAPI.getAll();
       
@@ -104,7 +100,11 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    fetchSessions();
+  }, [fetchSessions]);
 
   const handleJoinSession = async (sessionId: string) => {
     try {
@@ -127,8 +127,11 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
         await sessionsAPI.join(sessionId);
         fetchSessions(); // Refresh sessions
       }
-    } catch (error: any) {
-      setError(error.response?.data?.message || 'Failed to join session');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : 'Failed to join session';
+      setError(errorMessage);
     }
   };
 
@@ -153,8 +156,11 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
         await sessionsAPI.leave(sessionId);
         fetchSessions(); // Refresh sessions
       }
-    } catch (error: any) {
-      setError(error.response?.data?.message || 'Failed to leave session');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : 'Failed to leave session';
+      setError(errorMessage);
     }
   };
 
@@ -185,8 +191,11 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
       setShowCancelModal(false);
       setCancelReason('');
       setSessionToCancel(null);
-    } catch (error: any) {
-      setError(error.response?.data?.message || 'Failed to cancel session');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : 'Failed to cancel session';
+      setError(errorMessage);
     }
   };
 

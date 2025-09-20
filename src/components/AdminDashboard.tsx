@@ -1,15 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { sportsAPI, sessionsAPI, UserProfile, Sport, Session } from '../lib/api';
+import { sportsAPI, sessionsAPI, Sport, Session } from '../lib/api';
 import { Plus, Calendar, Users, Trophy, Clock, MapPin, BarChart3 } from 'lucide-react';
 import SportForm from './SportForm';
 import SessionForm from './SessionForm';
 import ReportsTab from './ReportsTab';
 
-interface AdminDashboardProps {
-  user: UserProfile;
-}
-
-function AdminDashboard({ user }: AdminDashboardProps) {
+function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<'overview' | 'sports' | 'sessions' | 'reports'>('overview');
   const [sports, setSports] = useState<Sport[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -65,7 +61,7 @@ function AdminDashboard({ user }: AdminDashboardProps) {
           ].map(({ key, label, icon: Icon }) => (
             <button
               key={key}
-              onClick={() => setActiveTab(key as any)}
+              onClick={() => setActiveTab(key as 'overview' | 'sports' | 'sessions' | 'reports')}
               className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition duration-200 ${
                 activeTab === key
                   ? 'border-blue-500 text-blue-600'

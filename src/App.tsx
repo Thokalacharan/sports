@@ -18,7 +18,7 @@ function App() {
     try {
       const response = await authAPI.getCurrentUser();
       setUserProfile(response.user);
-    } catch (error) {
+    } catch {
       // User is not authenticated
       setUserProfile(null);
       setError(null);

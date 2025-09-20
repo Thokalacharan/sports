@@ -1,6 +1,6 @@
 import React from 'react';
 import { authAPI, UserProfile } from '../lib/api';
-import { LogOut, User, Settings } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
 
 interface NavigationProps {
   user: UserProfile;

@@ -37,8 +37,11 @@ function AuthForm({ onSuccess, error: propError }: AuthFormProps) {
         });
         onSuccess(response.user);
       }
-    } catch (error: any) {
-      setError(error.response?.data?.message || error.message || 'An error occurred');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : 'An error occurred';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
