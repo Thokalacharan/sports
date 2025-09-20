@@ -1,0 +1,7 @@
+{
+  "watch": ["server/**/*.js"],
+  "ext": "js",
+  "ignore": ["node_modules/**/*", "dist/**/*", "src/**/*"],
+  "delay": 2000,
+  "exec": "node server/index.js"
+}

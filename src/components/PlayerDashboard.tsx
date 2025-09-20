@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { sessionsAPI, UserProfile, Session } from '../lib/api';
-import { Calendar, Clock, MapPin, Users, Trophy, Plus, X, AlertCircle } from 'lucide-react';
+import { Calendar, Clock, MapPin, Users, Trophy, X } from 'lucide-react';
 
 interface PlayerDashboardProps {
   user: UserProfile;
@@ -21,7 +21,83 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
   const fetchSessions = async () => {
     try {
       const sessionsData = await sessionsAPI.getAll();
-      setSessions(sessionsData);
+      
+      // Add dummy sessions for demonstration
+      const dummySessions: Session[] = [
+        {
+          _id: 'dummy1',
+          sport: { _id: 'dummy-sport-1', name: 'Football', description: 'Soccer football' },
+          sportName: 'Football',
+          scheduledDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 2 days from now
+          scheduledTime: '18:00',
+          location: 'Central Park Field',
+          maxPlayers: 10,
+          participants: [
+            { _id: user.id, fullName: user.fullName, email: user.email }
+          ],
+          currentPlayers: 1,
+          status: 'open',
+          isJoined: true,
+          createdBy: { _id: 'other-user-1', fullName: 'John Smith', email: 'john@example.com' },
+          createdAt: new Date().toISOString()
+        },
+        {
+          _id: 'dummy2',
+          sport: { _id: 'dummy-sport-2', name: 'Basketball', description: 'Basketball sport' },
+          sportName: 'Basketball',
+          scheduledDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 3 days from now
+          scheduledTime: '19:30',
+          location: 'Sports Complex Court',
+          maxPlayers: 8,
+          participants: [],
+          currentPlayers: 0,
+          status: 'open',
+          isJoined: false,
+          createdBy: { _id: user.id, fullName: user.fullName, email: user.email },
+          createdAt: new Date().toISOString()
+        },
+        {
+          _id: 'dummy3',
+          sport: { _id: 'dummy-sport-3', name: 'Tennis', description: 'Tennis sport' },
+          sportName: 'Tennis',
+          scheduledDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 5 days from now
+          scheduledTime: '16:00',
+          location: 'Tennis Club Courts',
+          maxPlayers: 4,
+          participants: [
+            { _id: 'other-user-2', fullName: 'Sarah Johnson', email: 'sarah@example.com' },
+            { _id: 'other-user-3', fullName: 'Mike Wilson', email: 'mike@example.com' }
+          ],
+          currentPlayers: 2,
+          status: 'open',
+          isJoined: false,
+          createdBy: { _id: 'other-user-4', fullName: 'Emma Davis', email: 'emma@example.com' },
+          createdAt: new Date().toISOString()
+        },
+        {
+          _id: 'dummy4',
+          sport: { _id: 'dummy-sport-4', name: 'Volleyball', description: 'Volleyball sport' },
+          sportName: 'Volleyball',
+          scheduledDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 7 days from now
+          scheduledTime: '20:00',
+          location: 'Beach Volleyball Court',
+          maxPlayers: 12,
+          participants: [
+            { _id: user.id, fullName: user.fullName, email: user.email },
+            { _id: 'other-user-5', fullName: 'Alex Brown', email: 'alex@example.com' },
+            { _id: 'other-user-6', fullName: 'Lisa Garcia', email: 'lisa@example.com' }
+          ],
+          currentPlayers: 3,
+          status: 'open',
+          isJoined: true,
+          createdBy: { _id: user.id, fullName: user.fullName, email: user.email },
+          createdAt: new Date().toISOString()
+        }
+      ];
+      
+      // Combine real sessions with dummy sessions
+      const allSessions = [...sessionsData, ...dummySessions];
+      setSessions(allSessions);
     } catch (error) {
       console.error('Error fetching sessions:', error);
       setError('Failed to load sessions');
@@ -32,8 +108,25 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
 
   const handleJoinSession = async (sessionId: string) => {
     try {
-      await sessionsAPI.join(sessionId);
-      fetchSessions(); // Refresh sessions
+      // Check if it's a dummy session
+      if (sessionId.startsWith('dummy')) {
+        // For dummy sessions, just update the local state
+        setSessions(prevSessions => 
+          prevSessions.map(session => 
+            session._id === sessionId 
+              ? { 
+                  ...session, 
+                  isJoined: true, 
+                  participants: [...session.participants, { _id: user.id, fullName: user.fullName, email: user.email }],
+                  currentPlayers: session.currentPlayers + 1
+                }
+              : session
+          )
+        );
+      } else {
+        await sessionsAPI.join(sessionId);
+        fetchSessions(); // Refresh sessions
+      }
     } catch (error: any) {
       setError(error.response?.data?.message || 'Failed to join session');
     }
@@ -41,8 +134,25 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
 
   const handleLeaveSession = async (sessionId: string) => {
     try {
-      await sessionsAPI.leave(sessionId);
-      fetchSessions(); // Refresh sessions
+      // Check if it's a dummy session
+      if (sessionId.startsWith('dummy')) {
+        // For dummy sessions, just update the local state
+        setSessions(prevSessions => 
+          prevSessions.map(session => 
+            session._id === sessionId 
+              ? { 
+                  ...session, 
+                  isJoined: false, 
+                  participants: session.participants.filter(p => p._id !== user.id),
+                  currentPlayers: session.currentPlayers - 1
+                }
+              : session
+          )
+        );
+      } else {
+        await sessionsAPI.leave(sessionId);
+        fetchSessions(); // Refresh sessions
+      }
     } catch (error: any) {
       setError(error.response?.data?.message || 'Failed to leave session');
     }
@@ -52,11 +162,29 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
     if (!sessionToCancel) return;
     
     try {
-      await sessionsAPI.cancel(sessionToCancel._id, cancelReason);
+      // Check if it's a dummy session
+      if (sessionToCancel._id.startsWith('dummy')) {
+        // For dummy sessions, just update the local state
+        setSessions(prevSessions => 
+          prevSessions.map(session => 
+            session._id === sessionToCancel._id 
+              ? { 
+                  ...session, 
+                  status: 'cancelled',
+                  cancellationReason: cancelReason,
+                  cancelledAt: new Date().toISOString()
+                }
+              : session
+          )
+        );
+      } else {
+        await sessionsAPI.cancel(sessionToCancel._id, cancelReason);
+        fetchSessions(); // Refresh sessions
+      }
+      
       setShowCancelModal(false);
       setCancelReason('');
       setSessionToCancel(null);
-      fetchSessions(); // Refresh sessions
     } catch (error: any) {
       setError(error.response?.data?.message || 'Failed to cancel session');
     }
@@ -80,6 +208,7 @@ function PlayerDashboard({ user }: PlayerDashboardProps) {
   const availableSessions = futureSessions.filter(session => 
     session.createdBy._id !== user.id && !session.isJoined && session.status === 'open'
   );
+
 
   if (loading) {
     return (

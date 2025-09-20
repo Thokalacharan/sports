@@ -15,10 +15,7 @@ const api = axios.create({
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // Redirect to login or handle unauthorized access
-      window.location.href = '/';
-    }
+    // Don't redirect on 401, let components handle it
     return Promise.reject(error);
   }
 );

@@ -15,12 +15,18 @@ router.get('/', async (req, res) => {
       .sort({ scheduledDate: 1, scheduledTime: 1 });
 
     // Add computed fields
-    const sessionsWithDetails = sessions.map(session => ({
-      ...session.toObject(),
-      sportName: session.sport ? session.sport.name : 'Unknown Sport',
-      currentPlayers: session.participants.length,
-      isJoined: req.user ? session.participants.some(p => p._id.toString() === req.user._id.toString()) : false
-    }));
+    const sessionsWithDetails = sessions.map(session => {
+      const isJoined = req.user ? 
+        session.participants.some(p => p._id.toString() === req.user._id.toString()) : 
+        false;
+      
+      return {
+        ...session.toObject(),
+        sportName: session.sport ? session.sport.name : 'Unknown Sport',
+        currentPlayers: session.participants.length,
+        isJoined: isJoined
+      };
+    });
 
     res.json(sessionsWithDetails);
   } catch (error) {

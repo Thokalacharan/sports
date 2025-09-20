@@ -20,7 +20,7 @@ const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: ['http://localhost:5173', 'http://localhost:5174'],
   credentials: true
 }));
 app.use(express.json());
@@ -31,7 +31,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   store: MongoStore.create({
-    mongoUrl: process.env.MONGODB_URI || 'mongodb+srv://thokalacharannaidu:charanvishnu@cluster0.kfswtz8.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0'
+    mongoUrl: 'mongodb://127.0.0.1:27017/sports-scheduler'
   }),
   cookie: {
     secure: process.env.NODE_ENV === 'production',
@@ -50,15 +50,19 @@ passportConfig(passport);
 // Connect to MongoDB
 const connectDB = async () => {
   try {
-    const mongoURI = process.env.MONGODB_URI || 'mongodb+srv://thokalacharannaidu:charanvishnu@cluster0.kfswtz8.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0';
+    const mongoURI = 'mongodb://127.0.0.1:27017/sports-scheduler';
     console.log('Connecting to MongoDB...');
-    console.log('MongoDB URI:', mongoURI.substring(0, 50) + '...'); // Log first 50 chars for debugging
-    await mongoose.connect(mongoURI);
+    console.log('MongoDB URI:', mongoURI);
+    
+    await mongoose.connect(mongoURI, {
+      serverSelectionTimeoutMS: 5000 // Timeout after 5s instead of 30s
+    });
+    
     console.log('MongoDB connected successfully');
   } catch (error) {
     console.error('MongoDB connection error:', error.message);
-    console.log('Please check your MongoDB Atlas connection string in the .env file');
-    console.log('Make sure your IP is whitelisted in MongoDB Atlas');
+    console.log('Please ensure MongoDB is running locally');
+    console.log('To start MongoDB: mongod --dbpath C:\\data\\db');
     process.exit(1);
   }
 };

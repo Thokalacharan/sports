@@ -45,16 +45,23 @@ function ReportsTab() {
   const [endDate, setEndDate] = useState('');
 
   useEffect(() => {
-    // Set default date range (last 30 days)
-    const end = new Date();
-    const start = new Date();
-    start.setDate(start.getDate() - 30);
-    
-    setStartDate(start.toISOString().split('T')[0]);
-    setEndDate(end.toISOString().split('T')[0]);
-    
-    fetchReports();
+    // Set default date range (last 30 days) only once
+    if (!startDate || !endDate) {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(start.getDate() - 30);
+      
+      setStartDate(start.toISOString().split('T')[0]);
+      setEndDate(end.toISOString().split('T')[0]);
+    }
   }, []);
+
+  useEffect(() => {
+    // Fetch reports when dates are set
+    if (startDate && endDate) {
+      fetchReports();
+    }
+  }, [startDate, endDate]);
 
   const fetchReports = async () => {
     if (!startDate || !endDate) return;
